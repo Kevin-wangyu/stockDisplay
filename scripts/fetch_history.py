@@ -11,6 +11,8 @@
     stock     个股数据      → raw_data/个股数据/
     concept   概念指数      → raw_data/概念数据/
     industry  通达信二级行业 → raw_data/行业数据/
+    stock_concept 个股概念   → raw_data/个股概念/
+    amo       成交额组成     → raw_data/成交组成/
 
 注意：
     - 本脚本只做「一次性历史补数据」，每日增量由 serve.py 自动完成
@@ -171,8 +173,8 @@ def fetch_range(
 
             fail_count = 0  # 成功则重置
             size = file_path.stat().st_size
-            logger.info("[%d/%d] %s 完成，%d 字节，耗时 %.1fs",
-                        i, total, date_cn, size, elapsed)
+            logger.info("%s 完成，%d 字节，耗时 %.1fs",
+                        date_cn, size, elapsed)
             progress.mark(date_key, "done", size=size,
                           elapsed=round(elapsed, 1), file=file_path.name)
 
