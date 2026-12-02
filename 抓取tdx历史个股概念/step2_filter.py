@@ -5,7 +5,9 @@ import pandas as pd
 import duckdb
 
 from logger_setup import setup_logger
-
+import sys
+from pathlib import Path
+sys.path.append(str(Path(__file__).parent.parent))
 # ---------------- 配置 ----------------
 XLSX_WHITELIST = "raw_data/概念数据/2026年10月13日概念指数.xlsx"
 IN_PATH = "data/raw_topics.parquet"

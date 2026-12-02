@@ -26,7 +26,7 @@ def _fetch_and_cache() -> pd.Series:
         return pd.Series(dtype="datetime64[ns]")
 
     try:
-        df = ak.tool_trade_date_hist_sina()
+        df = ak.calendar_trade_date_hist_sina()
         s = pd.to_datetime(df["trade_date"]).sort_values().reset_index(drop=True)
         _CACHE_FILE.parent.mkdir(parents=True, exist_ok=True)
         s.to_frame("trade_date").to_parquet(_CACHE_FILE, index=False)

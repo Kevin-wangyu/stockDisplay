@@ -11,6 +11,9 @@ import pyarrow.parquet as pq
 from eltdx import F10Client
 from config import COMPACT_DIR
 from logger_setup import setup_logger
+import sys
+from pathlib import Path
+sys.path.append(str(Path(__file__).parent.parent))
 def _safe_float(v, default=None):
     """转 float，NaN / None / 空串 返回 default。"""
     if v is None:

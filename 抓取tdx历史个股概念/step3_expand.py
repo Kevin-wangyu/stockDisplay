@@ -1,16 +1,21 @@
 # step2_expand.py（优化版）
+import sys
+from pathlib import Path
+sys.path.append(str(Path(__file__).parent.parent))
+
 import os
 import time
 from datetime import timedelta
 import duckdb
-
 from logger_setup import setup_logger
 from datetime import date as _date
 from trading_calendar import trading_days as _trading_days
 from config import COMPACT_DIR
+
+
 RAW = COMPACT_DIR / "raw_topics.parquet"
 OUT_DIR = "data/concept_date"
-START_DATE = "2024-02-01"
+START_DATE = "2016-01-01"
 COMPRESSION = "zstd"
 
 log = setup_logger("expand")
