@@ -736,7 +736,7 @@ async function v2UpdateRangeFromDate(tradeDate) {
   if (!tradeDate) return;
   try {
     const r = await fetch(
-      `/api/trading_days_around?date=${tradeDate}&before=300&after=300`);
+      `/api/trading_days_around?date=${tradeDate}&before=600&after=300`);
     if (r.ok) {
       const j = await r.json();
       v2El.startInput.value = j.start;

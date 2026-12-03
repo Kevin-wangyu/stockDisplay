@@ -197,10 +197,10 @@ def main():
 
     print(f"\n完成：{total} 个月，耗时 {time.time() - t0:.1f}s")
     print(f"输出目录：{COMPACT_ROOT}")
-    if not args.dry_run:
-        print("\n正在同步到 data_compact_sync...")
-        import subprocess
-        subprocess.run([sys.executable, "scripts/prepare_compact_sync.py"])
+    # if not args.dry_run:
+    #     print("\n正在同步到 data_compact_sync...")
+    #     import subprocess
+    #     subprocess.run([sys.executable, "scripts/prepare_compact_sync.py"])
 
 
 if __name__ == "__main__":

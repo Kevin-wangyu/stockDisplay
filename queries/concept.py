@@ -1469,7 +1469,7 @@ def get_concept_panel(code: str, trade_date: str, days: int = 120) -> dict:
 
 
 # ── 交易日 ──
-def get_trading_days_around(center: str, before: int = 400, after: int = 0) -> dict:
+def get_trading_days_around(center: str, before: int = 600, after: int = 0) -> dict:
     """以 center（含）为基准，返回前后各 N 个交易日的起止日期（clamp 到数据范围）。"""
     from datetime import date as _date, timedelta as _td
 

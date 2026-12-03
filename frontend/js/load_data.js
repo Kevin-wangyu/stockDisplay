@@ -3,12 +3,12 @@
 function setDefaultDateRange() {
 const today = new Date();
 const oneYearAgo = new Date(today);
-oneYearAgo.setFullYear(today.getFullYear() - 1);
+oneYearAgo.setFullYear(today.getFullYear() - 3);
 
 const fmt = (d) => {
     const y = d.getFullYear();
     const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
+    const day = String(d.getDate() - 1).padStart(2, "0");
     return `${y}-${m}-${day}`;
 };
 
@@ -375,7 +375,7 @@ async function shiftTradingRange(direction) {
     const newEnd = j.date;
     // 用新 end 重算 start（保持前 400 交易日跨度）
     const r2 = await fetch(
-      `/api/trading_days_around?date=${newEnd}&before=400&after=0`);
+      `/api/trading_days_around?date=${newEnd}&before=600&after=100`);
     if (r2.ok) {
       const j2 = await r2.json();
       document.getElementById("start").value = j2.start;

@@ -236,7 +236,8 @@ function drawNormLabels() {
 // ─── AMO canvas 渲染 ───
 function amoComputeLayout(mode) {
   if (mode === "ratio") {
-    return { minV: -50, maxV: 50 };   // ← 从 ±110 改成 ±100
+    // ⭐ 放宽到 110，防止浮点数或极端值越界导致 yOf 返回 null
+    return { minV: -110, maxV: 110 };
   }
   let maxAbs = 0;
   for (const r of amoState.rows) {
@@ -300,19 +301,27 @@ function renderAmoCanvas() {
     if (x == null || x < -20 || x > w + 20) continue;
 
     const total = r.total_buy + r.total_sell;
-    if (total <= 0) continue;
+    // ⭐ 拦截 Infinity、NaN 和 0
+    if (!Number.isFinite(total) || total <= 0) continue; 
 
     let buyVals, sellVals;
     if (mode === "ratio") {
       buyVals  = [r.huge_buy, r.big_buy, r.medium_buy, r.small_buy]
-                  .map(v => v / total * 100);
+                  .map(v => (v || 0) / total * 100);
       sellVals = [r.huge_sell, r.big_sell, r.medium_sell, r.small_sell]
-                  .map(v => v / total * 100);
+                  .map(v => (v || 0) / total * 100);
+                  
+      // ⭐ 强制修正微小浮点误差，保证四段加起来绝对等于 100.0
+      const buySum = buyVals.reduce((a, b) => a + b, 0);
+      if (buySum > 0) buyVals = buyVals.map(v => v / buySum * 100);
+      
+      const sellSum = sellVals.reduce((a, b) => a + b, 0);
+      if (sellSum > 0) sellVals = sellVals.map(v => v / sellSum * 100);
     } else {
       buyVals  = [r.huge_buy, r.big_buy, r.medium_buy, r.small_buy]
-                  .map(v => v / YI);
+                  .map(v => (v || 0) / YI);
       sellVals = [r.huge_sell, r.big_sell, r.medium_sell, r.small_sell]
-                  .map(v => v / YI);
+                  .map(v => (v || 0) / YI);
     }
 
     let xBuyStart, wBuy, xSellStart, wSell;
@@ -358,30 +367,45 @@ function renderAmoCanvas() {
       }
     }
   }
+  
+  // ⭐ 在单侧模式下叠加四条分类占比折线
+  if (mode === "ratio" && (side === "buy" || side === "sell")) {
+    const linePrefix = (side === "buy") ? "buy" : "sell";
+    const lineColors = [
+      AMO_COLORS.huge[linePrefix],
+      AMO_COLORS.big[linePrefix],
+      AMO_COLORS.medium[linePrefix],
+      AMO_COLORS.small[linePrefix]
+    ];
+    const fieldNames = (side === "buy")
+      ? ["huge_buy", "big_buy", "medium_buy", "small_buy"]
+      : ["huge_sell", "big_sell", "medium_sell", "small_sell"];
 
-  // ── 净主买折线 ──
-  ctx.strokeStyle = "#ffffff";
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  let started = false;
-  for (const r of amoState.rows) {
-    const x = ts.timeToCoordinate(r.trade_date);
-    if (x == null) continue;
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath();
+      ctx.strokeStyle = lineColors[i];
+      ctx.lineWidth = 1.5;
+      let started = false;
 
-    let netVal;
-    if (mode === "ratio") {
-      const total = r.total_buy + r.total_sell;
-      if (total <= 0) continue;
-      netVal = (r.total_buy - r.total_sell) / total * 100;
-    } else {
-      netVal = (r.total_buy - r.total_sell) / YI;
+      for (const r of amoState.rows) {
+        const x = ts.timeToCoordinate(r.trade_date);
+        if (x == null) continue;
+
+        const total = r.total_buy + r.total_sell;
+        if (!Number.isFinite(total) || total <= 0) continue;
+
+        const val = r[fieldNames[i]] || 0;
+        const ratio = val / total * 100;
+        const y = yOf(-100 + ratio); 
+        
+        if (y == null) continue;
+        if (!started) { ctx.moveTo(x, y); started = true; }
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
     }
-    const y = yOf(netVal);
-    if (y == null) continue;
-    if (!started) { ctx.moveTo(x, y); started = true; }
-    else ctx.lineTo(x, y);
   }
-  ctx.stroke();
+
 
   // ── 零基线 ──
   const y0 = yOf(0);

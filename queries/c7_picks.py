@@ -27,7 +27,7 @@ from __future__ import annotations
 
 import logging
 from functools import lru_cache
-
+import pandas as pd
 import duckdb
 
 from config import COMPACT_DIR
@@ -252,29 +252,32 @@ def _compute(trade_date: str) -> list[dict]:
 
         out = []
         for r in df.itertuples(index=False):
+            def _safe_float(val, ndigits):
+                if val is None or pd.isna(val):
+                    return None
+                return round(float(val), ndigits)
             out.append({
                 "code": str(r.code),
                 "name": None if r.name is None else str(r.name),
                 "trade_date": str(r.trade_date),
-                "close": None if r.close is None else round(float(r.close), 3),
-                "pct_change": None if r.pct_change is None else round(float(r.pct_change), 3),
-                "turnover_rate": None if r.turnover_rate is None else round(float(r.turnover_rate), 3),
-                "vol20": None if r.vol20 is None else round(float(r.vol20), 4),
-                "ret_5d": None if r.ret_5d is None else round(float(r.ret_5d), 4),
-                "lu_cnt_20d": int(r.lu_cnt_20d) if r.lu_cnt_20d is not None else 0,
-                "main_net_norm": None if r.main_net_norm is None else round(float(r.main_net_norm), 5),
-                "n_leader_concepts": int(r.n_leader_concepts) if r.n_leader_concepts is not None else 0,
-                "lu_gap": None if r.lu_gap is None else round(float(r.lu_gap), 3),
-                "close_hh20_ratio": None if r.close_hh20_ratio is None else round(float(r.close_hh20_ratio), 4),
+                "close": _safe_float(r.close, 3),
+                "pct_change": _safe_float(r.pct_change, 3),
+                "turnover_rate": _safe_float(r.turnover_rate, 3),
+                "vol20": _safe_float(r.vol20, 4),
+                "ret_5d": _safe_float(r.ret_5d, 4),
+                "lu_cnt_20d": int(r.lu_cnt_20d) if r.lu_cnt_20d is not None and not pd.isna(r.lu_cnt_20d) else 0,
+                "main_net_norm": _safe_float(r.main_net_norm, 5),
+                "n_leader_concepts": int(r.n_leader_concepts) if r.n_leader_concepts is not None and not pd.isna(r.n_leader_concepts) else 0,
+                "lu_gap": _safe_float(r.lu_gap, 3),
+                "close_hh20_ratio": _safe_float(r.close_hh20_ratio, 4),
                 "ma_bull": bool(r.ma5 > r.ma20 > r.ma60),
-                "streak_days": int(r.streak_days) if r.streak_days is not None else 1,
-                "is_streak2": bool(r.streak_days is not None and r.streak_days >= 2),
-                "c7_score": None if r.c7_score is None else round(float(r.c7_score), 4),
-                # 复盘列：未来 N 日最高涨幅%（研究 build_matrix.py 口径；不足 N 交易日为 null）
-                "fwd_max_5d": None if r.fwd_max_5d is None else round(float(r.fwd_max_5d), 2),
-                "fwd_max_10d": None if r.fwd_max_10d is None else round(float(r.fwd_max_10d), 2),
+                "streak_days": int(r.streak_days) if r.streak_days is not None and not pd.isna(r.streak_days) else 1,
+                "is_streak2": bool(r.streak_days is not None and not pd.isna(r.streak_days) and r.streak_days >= 2),
+                "c7_score": _safe_float(r.c7_score, 4),
+                "fwd_max_5d": _safe_float(r.fwd_max_5d, 2),
+                "fwd_max_10d": _safe_float(r.fwd_max_10d, 2),
                 "matched_concepts": (r.matched_concepts or "").split(";") if r.matched_concepts else [],
-                "n_concepts": int(r.n_concepts) if r.n_concepts is not None else 0,
+                "n_concepts": int(r.n_concepts) if r.n_concepts is not None and not pd.isna(r.n_concepts) else 0,
             })
         return out
     finally:

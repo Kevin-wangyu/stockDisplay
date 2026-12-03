@@ -44,7 +44,7 @@
     if (urlCenter) {
         try {
             const r = await fetch(
-                `/api/trading_days_around?date=${urlCenter}&before=300&after=300`);
+                `/api/trading_days_around?date=${urlCenter}&before=600&after=300`);
             if (r.ok) {
                 const j = await r.json();
                 document.getElementById("start").value = j.start;

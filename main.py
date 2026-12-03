@@ -24,7 +24,7 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
-
+from core.helpers import _json_safe
 from config import setup_logging
 import queries
 
@@ -105,7 +105,8 @@ def api_concept_c7_picks(trade_date: str = Query(..., description="YYYY-MM-DD"))
     """
     try:
         from queries import c7_picks
-        return c7_picks.get_c7_picks(trade_date)
+        result = c7_picks.get_c7_picks(trade_date)
+        return _json_safe(result)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
@@ -150,8 +151,8 @@ def api_trading_day_neighbor(
 @app.get("/api/trading_days_around")
 def api_trading_days_around(
     date: str = Query(..., description="YYYY-MM-DD"),
-    before: int = Query(400, ge=1, le=500),
-    after:  int = Query(0,   ge=0, le=500),
+    before: int = Query(600, ge=1, le=2000),
+    after:  int = Query(0,   ge=0, le=2000),
 ):
     try:
         return queries.get_trading_days_around(date, before, after)
