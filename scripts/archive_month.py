@@ -5,6 +5,7 @@
     python scripts/archive_month.py --dry-run          # 只打印
     python scripts/archive_month.py --kind quote       # 只归档 quote
     python scripts/archive_month.py --rebuild-current  # 只重跑当月+上月（增量）
+    python scripts/archive_month.py --start 2024-01 --end 2024-03  # 归档指定月份区间
 
 日分区 data/{kind}/trade_date=*/ 全部保留，月合并只是额外的查询加速副本。
 """
